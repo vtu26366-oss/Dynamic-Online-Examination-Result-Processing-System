@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Online Exam System{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons (CDN version of FontAwesome alternate) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        {% if current_user.is_authenticated %}
+        <nav class="sidebar glass" id="sidebar">
+            <div class="d-flex align-items-center mb-5 px-3">
+                <div class="bg-primary rounded-3 p-2 me-2">
+                    <i class="bi bi-mortarboard-fill text-white fs-4"></i>
+                </div>
+                <h4 class="fw-bold mb-0">ExamPro</h4>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+                
+                {% if current_user.role == 'Admin' %}
+                <a href="{{ url_for('admin_users') }}" class="nav-link">
+                    <i class="bi bi-people-fill"></i> Manage Users
+                </a>
+                <a href="{{ url_for('admin_subjects') }}" class="nav-link">
+                    <i class="bi bi-book-fill"></i> Subjects
+                </a>
+                {% elif current_user.role == 'Faculty' %}
+                <a href="{{ url_for('faculty_exams') }}" class="nav-link">
+                    <i class="bi bi-journal-text"></i> My Exams
+                </a>
+                <a href="{{ url_for('faculty_questions') }}" class="nav-link">
+                    <i class="bi bi-question-circle-fill"></i> Question Bank
+                </a>
+                {% elif current_user.role == 'Student' %}
+                <a href="{{ url_for('student_exams') }}" class="nav-link">
+                    <i class="bi bi-pencil-square"></i> Available Exams
+                </a>
+                <a href="{{ url_for('student_history') }}" class="nav-link">
+                    <i class="bi bi-clock-history"></i> Result History
+                </a>
+                {% endif %}
+                
+                <hr class="my-4 text-muted opacity-25">
+                
+                <a href="{{ url_for('logout') }}" class="nav-link text-danger mt-auto">
+                    <i class="bi bi-box-arrow-left"></i> Logout
+                </a>
+            </div>
+        </nav>
+        {% endif %}
+
+        <!-- Main Content -->
+        <main class="main-content {% if not current_user.is_authenticated %}ms-0 w-100{% endif %}">
+            <!-- Navbar / Header -->
+            {% if current_user.is_authenticated %}
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h5 class="text-muted mb-0">Welcome back,</h5>
+                    <h3 class="fw-bold">{{ current_user.name }} <span class="badge bg-soft-primary text-primary fs-6">{{ current_user.role }}</span></h3>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-end d-none d-md-block">
+                        <p class="mb-0 fw-semibold">{{ current_user.name }}</p>
+                        <small class="text-muted">{{ current_user.email }}</small>
+                    </div>
+                    <img src="https://ui-avatars.com/api/?name={{ current_user.name }}&background=4f46e5&color=fff" class="rounded-circle" width="45" height="45">
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Flask Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }} alert-dismissible fade show premium-card shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

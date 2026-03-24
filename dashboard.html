@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard - ExamPro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">My Scheduled Exams</h4>
+    <button class="btn btn-primary rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#createExamModal">
+        <i class="bi bi-plus-lg me-2"></i>Create New Exam
+    </button>
+</div>
+
+<div class="row g-4">
+    {% for exam in my_exams %}
+    <div class="col-md-6">
+        <div class="card premium-card glass p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="badge bg-soft-success text-success">{{ exam.subject.name }}</div>
+                <div class="dropdown">
+                    <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown"><i
+                            class="bi bi-three-dots-vertical"></i></button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">Edit Exam</a></li>
+                        <li><a class="dropdown-item" href="#">View Results</a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item text-danger" href="#">Delete</a></li>
+                    </ul>
+                </div>
+            </div>
+            <h5 class="fw-bold mb-2">{{ exam.title }}</h5>
+            <div class="row text-muted small mb-4">
+                <div class="col-6"><i class="bi bi-clock me-1"></i> {{ exam.duration }} Mins</div>
+                <div class="col-6"><i class="bi bi-question-square me-1"></i> {{ exam.questions|length }} Qs</div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-auto">
+                <span class="text-muted small">Created: {{ exam.exam_date.strftime('%Y-%m-%d') }}</span>
+                <button class="btn btn-outline-primary btn-sm rounded-pill px-3">Manage Questions</button>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5 glass premium-card">
+        <p class="text-muted">You haven't created any exams yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

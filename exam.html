@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Taking Exam - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid pb-5">
+    <div class="row sticky-top bg-light py-3 border-bottom mb-4">
+        <div class="col d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="fw-bold mb-0 text-primary">{{ exam.title }}</h4>
+                <p class="text-muted small mb-0">{{ questions|length }} Questions | {{ exam.total_marks }} Marks</p>
+            </div>
+            <div class="text-center glass p-2 px-4 rounded-pill border-primary border-2">
+                <div class="text-muted small fw-bold">TIME REMAINING</div>
+                <h4 class="mb-0 fw-bold text-danger" id="timer">--:--</h4>
+            </div>
+        </div>
+    </div>
+
+    <form id="examForm" action="{{ url_for('submit_exam', exam_id=exam.id) }}" method="POST">
+        {% for question in questions %}
+        <div class="card premium-card glass p-4 mb-4" id="q-{{ loop.index }}">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h5 class="fw-bold mb-0">Question {{ loop.index }}</h5>
+                <span class="badge bg-secondary rounded-pill">{{ question.marks }} Mark(s)</span>
+            </div>
+            <p class="fs-5 mb-4">{{ question.question_text }}</p>
+
+            <div class="options-group">
+                <div class="form-check p-3 mb-2 rounded-3 border exam-option" onclick="selectOption(this)">
+                    <input class="form-check-input ms-0 me-3" type="radio" name="question_{{ question.id }}"
+                        id="q{{ question.id }}a" value="A">
+                    <label class="form-check-label flex-grow-1" for="q{{ question.id }}a">
+                        {{ question.option_a }}
+                    </label>
+                </div>
+                <div class="form-check p-3 mb-2 rounded-3 border exam-option" onclick="selectOption(this)">
+                    <input class="form-check-input ms-0 me-3" type="radio" name="question_{{ question.id }}"
+                        id="q{{ question.id }}b" value="B">
+                    <label class="form-check-label flex-grow-1" for="q{{ question.id }}b">
+                        {{ question.option_b }}
+                    </label>
+                </div>
+                <div class="form-check p-3 mb-2 rounded-3 border exam-option" onclick="selectOption(this)">
+                    <input class="form-check-input ms-0 me-3" type="radio" name="question_{{ question.id }}"
+                        id="q{{ question.id }}c" value="C">
+                    <label class="form-check-label flex-grow-1" for="q{{ question.id }}c">
+                        {{ question.option_c }}
+                    </label>
+                </div>
+                <div class="form-check p-3 mb-0 rounded-3 border exam-option" onclick="selectOption(this)">
+                    <input class="form-check-input ms-0 me-3" type="radio" name="question_{{ question.id }}"
+                        id="q{{ question.id }}d" value="D">
+                    <label class="form-check-label flex-grow-1" for="q{{ question.id }}d">
+                        {{ question.option_d }}
+                    </label>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="text-center mt-5">
+            <button type="button" class="btn btn-primary btn-lg px-5 rounded-pill shadow"
+                onclick="confirmSubmission()">Submit Exam</button>
+        </div>
+    </form>
+</div>
+
+<!-- Extra styles for exam interaction -->
+<style>
+    .exam-option {
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+
+    .exam-option:hover {
+        background: #f1f5f9;
+    }
+
+    .exam-option.selected {
+        border-color: var(--primary-color) !important;
+        background: #eef2ff;
+    }
+</style>
+
+<script>
+    // Timer Logic
+    let timeLeft = {{ exam.duration * 60 }};
+    const timerDisplay = document.getElementById('timer');
+    const examForm = document.getElementById('examForm');
+
+    const timer = setInterval(() => {
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            alert("Time's up! Your exam will be submitted automatically.");
+            examForm.submit();
+        } else {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            timerDisplay.innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            if (timeLeft < 60) timerDisplay.classList.add('timer-active');
+            timeLeft--;
+        }
+    }, 1000);
+
+    function selectOption(element) {
+        const optionsInCard = element.parentElement.querySelectorAll('.exam-option');
+        optionsInCard.forEach(opt => opt.classList.remove('selected'));
+        element.classList.add('selected');
+        element.querySelector('input').checked = true;
+    }
+
+    function confirmSubmission() {
+        if (confirm("Are you sure you want to submit your answers?")) {
+            examForm.submit();
+        }
+    }
+</script>
+{% endblock %}
